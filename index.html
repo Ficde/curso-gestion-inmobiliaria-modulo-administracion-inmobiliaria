@@ -1,0 +1,1332 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Espacio de Repaso - FICDE</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --ficde-azul-dark: #134252;
+            --ficde-azul-light: #2c5c6e;
+            --ficde-naranja: #e68161;
+            --ficde-naranja-hover: #ff9f85;
+            --tarjeta-bg: #f0f4f5;
+            --input-bg: #e2e8eb;
+            --texto-principal: #0f2d38;
+            --texto-secundario: #4a636e;
+            --verde-exito: #2e7d32;
+            --verde-bg: #c8e6c9;
+            --rojo-error: #c62828;
+            --naranja-bg: #ffe0b2;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, var(--ficde-azul-dark) 0%, #0a252e 100%);
+            min-height: 100vh;
+            color: var(--texto-principal);
+            padding: 20px;
+            background-attachment: fixed;
+        }
+
+        .container { max-width: 1200px; margin: 0 auto; }
+
+        header {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 15px 30px;
+            border-radius: 16px;
+            margin-bottom: 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .logo-img { height: 50px; width: auto; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3)); }
+
+        .module-tag {
+            background: var(--ficde-naranja);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 30px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .welcome-card {
+            background: var(--tarjeta-bg);
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+            border-bottom: 6px solid var(--ficde-naranja);
+            margin-bottom: 30px;
+        }
+
+        .welcome-title {
+            color: var(--ficde-azul-dark);
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+            font-weight: 800;
+        }
+
+        .fede-avatar-large {
+            width: 140px; height: 140px;
+            margin: 0 auto 20px;
+            border-radius: 50%;
+            background: var(--ficde-naranja);
+            padding: 5px;
+            box-shadow: 0 10px 25px rgba(230, 129, 97, 0.5);
+            cursor: pointer;
+            transition: transform 0.3s;
+            overflow: hidden;
+        }
+
+        .fede-avatar-large:hover { transform: scale(1.1); }
+
+        .fede-avatar-large img {
+            width: 100%; height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+            border: 4px solid white;
+        }
+
+        .blocks-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 20px;
+        }
+
+        .block-card {
+            background: var(--tarjeta-bg);
+            padding: 30px;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            border: 2px solid transparent;
+        }
+
+        .block-card:hover {
+            transform: translateY(-8px);
+            border-color: var(--ficde-naranja);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .block-icon {
+            font-size: 3rem; margin-bottom: 15px;
+            background: rgba(19, 66, 82, 0.1);
+            width: 70px; height: 70px;
+            display: flex; align-items: center; justify-content: center;
+            border-radius: 50%; color: var(--ficde-azul-dark);
+        }
+
+        .block-title { color: var(--ficde-azul-dark); font-size: 1.3rem; font-weight: 700; margin-bottom: 10px; }
+
+        .block-desc { color: var(--texto-secundario); font-size: 0.9rem; line-height: 1.5; }
+
+        .activity-screen {
+            display: none;
+            grid-template-columns: 280px 1fr;
+            gap: 25px;
+            align-items: start;
+        }
+
+        .activity-screen.active { display: grid; }
+
+        .tutor-sidebar {
+            background: var(--ficde-azul-light);
+            padding: 30px;
+            border-radius: 16px;
+            text-align: center;
+            color: white;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+            position: sticky; top: 20px;
+        }
+
+        .tutor-bubble {
+            background: rgba(255,255,255,0.95);
+            padding: 20px;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            color: var(--ficde-azul-dark);
+            margin-top: 20px;
+            position: relative;
+            text-align: left;
+        }
+
+        .tutor-bubble::after {
+            content: '';
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            border-width: 0 10px 10px;
+            border-style: solid;
+            border-color: transparent transparent rgba(255,255,255,0.95);
+            transform: translateX(-50%);
+        }
+
+        .activity-content {
+            background: var(--tarjeta-bg);
+            padding: 40px;
+            border-radius: 16px;
+            min-height: 500px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .act-badge {
+            background: var(--ficde-naranja);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .act-title { font-size: 1.8rem; color: var(--ficde-azul-dark); margin: 15px 0; font-weight: 800; }
+
+        .act-instruction { font-size: 1.1rem; color: var(--texto-secundario); margin-bottom: 30px; }
+
+        .student-input {
+            width: 100%;
+            height: 150px;
+            padding: 20px;
+            background: var(--input-bg);
+            border: 2px solid transparent;
+            border-radius: 12px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 1rem;
+            color: var(--ficde-azul-dark);
+            transition: all 0.3s;
+        }
+
+        .student-input:focus { background: white; border-color: var(--ficde-naranja); outline: none; }
+
+        .fill-input {
+            border: none;
+            border-bottom: 2px solid var(--ficde-naranja);
+            background: transparent;
+            font-weight: 700;
+            color: var(--ficde-azul-dark);
+            text-align: center;
+            width: 150px;
+            font-size: 1.1rem;
+        }
+
+        .btn-action {
+            width: 100%;
+            padding: 18px;
+            margin-top: 30px;
+            border: none;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 1.1rem;
+            cursor: pointer;
+            background: linear-gradient(90deg, var(--ficde-naranja), #ff9f85);
+            color: white;
+            box-shadow: 0 6px 20px rgba(230, 129, 97, 0.4);
+            transition: transform 0.2s;
+        }
+
+        .btn-action:hover { transform: translateY(-3px); }
+
+        .btn-back {
+            background: transparent;
+            color: var(--texto-secundario);
+            box-shadow: none;
+            border: 2px solid #ccc;
+            margin-top: 15px;
+        }
+
+        .btn-back:hover { background: #e0e0e0; color: var(--ficde-azul-dark); }
+
+        .traffic-row, .checklist-item {
+            background: white;
+            margin-bottom: 12px;
+            padding: 15px 20px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            border: 1px solid transparent;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .traffic-row:hover, .checklist-item:hover { border-color: var(--ficde-naranja); transform: translateX(5px); }
+
+        .traffic-btn {
+            width: 35px; height: 35px;
+            border-radius: 50%; border: 2px solid #ddd;
+            cursor: pointer;
+            opacity: 0.3;
+        }
+
+        .traffic-btn.active { opacity: 1; transform: scale(1.2); border-color: var(--ficde-azul-dark); }
+
+        .bg-green { background: #4CAF50; }
+
+        .bg-yellow { background: #FFC107; }
+
+        .bg-red { background: #f44336; }
+
+        .check-box {
+            width: 24px; height: 24px;
+            border: 2px solid #ccc;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+        }
+
+        .checklist-item.selected { border-color: var(--ficde-naranja); background: #fff5f0; }
+
+        .checklist-item.selected .check-box { background: var(--ficde-naranja); border-color: var(--ficde-naranja); color: white; }
+
+        .feedback-area {
+            margin-top: 30px;
+            padding: 25px;
+            border-radius: 12px;
+            display: none;
+            animation: slideUp 0.4s;
+        }
+
+        .feedback-success { background: var(--verde-bg); color: #1b5e20; border-left: 6px solid var(--verde-exito); }
+
+        .feedback-retry { background: var(--naranja-bg); color: #bf360c; border-left: 6px solid #ef6c00; }
+
+        .feedback-fail { background: #cfd8dc; color: #37474f; border-left: 6px solid #455a64; }
+
+        #musicToggle {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--ficde-naranja);
+            color: white;
+            border: none;
+            cursor: pointer;
+            z-index: 100;
+            font-size: 1.5rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 768px) {
+            .activity-screen { grid-template-columns: 1fr; }
+            .tutor-sidebar { display: flex; align-items: center; gap: 20px; }
+            .fede-avatar-large { width: 80px; height: 80px; }
+            .tutor-bubble::after { display: none; }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- AUDIOS MP3 -->
+    <audio id="bgMusic" loop preload="auto">
+        <source src="chill-study-desk-focus-concentration-lofi-451180.mp3" type="audio/mpeg">
+    </audio>
+
+    <audio id="saludoInicial" preload="auto" src="saludoinicial.mp3"></audio>
+    <audio id="mensaje1Ejercicios" preload="auto" src="mensaje1ejercicios.mp3"></audio>
+    <audio id="mensaje2Ejercicios" preload="auto" src="mensaje2ejercicios.mp3"></audio>
+    <audio id="mensaje3Ejercicios" preload="auto" src="mensaje3ejercicios.mp3"></audio>
+    <audio id="mensaje4Ejercicios" preload="auto" src="mensaje4ejercicios.mp3"></audio>
+    <audio id="respuestaCorrecta" preload="auto" src="respuestacorrecta.mp3"></audio>
+    <audio id="primerError" preload="auto" src="primererror.mp3"></audio>
+    <audio id="segundoError" preload="auto" src="segundoerror.mp3"></audio>
+    <audio id="loLograste" preload="auto" src="lolograste.mp3"></audio>
+
+    <audio id="hoverSound" preload="auto" src="https://assets.mixkit.co/active_storage/sfx/2571/2571-preview.m4a"></audio>
+    <audio id="clickSound" preload="auto" src="https://assets.mixkit.co/active_storage/sfx/2568/2568-preview.m4a"></audio>
+    <audio id="successSound" preload="auto" src="https://assets.mixkit.co/active_storage/sfx/1435/1435-preview.m4a"></audio>
+
+    <button id="musicToggle" onclick="toggleMusic()">🔇</button>
+
+    <div class="container">
+        <header>
+            <div class="logo-container">
+                <img src="logo.png" alt="FICDE" class="logo-img" onerror="this.style.display='none'; document.getElementById('altLogo').style.display='block'">
+                <h2 id="altLogo" style="display:none; color:white; font-weight:800;">FICDE</h2>
+            </div>
+            <div class="module-tag">Módulo Administración Inmobiliaria</div>
+        </header>
+
+        <div id="selectionScreen">
+            <div class="welcome-card">
+                <div class="fede-avatar-large" onclick="playAudio('saludoInicial')">
+                    <img src="personaje.gif" alt="Fede">
+                </div>
+                <h1 class="welcome-title">Espacio de Repaso Interactivo</h1>
+                <p style="color: var(--texto-secundario); font-size: 1.1rem;">Donde el conocimiento se convierte en acción</p>
+            </div>
+
+            <div class="blocks-grid">
+                <div class="block-card" onclick="startModule('sintesis')">
+                    <div class="block-icon">🧠</div>
+                    <div class="block-title">Síntesis</div>
+                    <div class="block-desc">Concepto de administración inmobiliaria, estructura organizativa, recursos, función del administrador, expensas, comisión y honorarios.</div>
+                </div>
+
+                <div class="block-card" onclick="startModule('analisis')">
+                    <div class="block-icon">🔍</div>
+                    <div class="block-title">Análisis Crítico</div>
+                    <div class="block-desc">Función del administrador, organización interna, recursos, expensas, comisión y honorarios aplicados al ejercicio profesional.</div>
+                </div>
+
+                <div class="block-card" onclick="startModule('escenarios')">
+                    <div class="block-icon">🎬</div>
+                    <div class="block-title">Escenarios</div>
+                    <div class="block-desc">Función del administrador, organización interna, recursos, expensas, comisión y honorarios aplicados a situaciones concretas.</div>
+                </div>
+
+                <div class="block-card" onclick="startModule('practica')">
+                    <div class="block-icon">⚡</div>
+                    <div class="block-title">Práctica</div>
+                    <div class="block-desc">Aplicación operativa de funciones del administrador, organización interna, recursos, expensas, comisión y honorarios.</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="activityScreen" class="activity-screen">
+            <div class="tutor-sidebar">
+                <div class="fede-avatar-large" style="width: 100px; height: 100px; border-color: var(--ficde-naranja);" onclick="replayTutorMessage()">
+                    <img src="personaje.gif" alt="Fede">
+                </div>
+                <div style="flex:1;">
+                    <h3 style="color:var(--ficde-naranja); margin-bottom:5px;">Tutor Fede</h3>
+                    <div class="tutor-bubble" id="tutorMessage"></div>
+                </div>
+            </div>
+
+            <div class="activity-content" id="activityContainer"></div>
+        </div>
+    </div>
+
+    <script>
+        // ===== GESTIÓN DE AUDIO MP3 =====
+        const audioFiles = {
+            saludoInicial: document.getElementById('saludoInicial'),
+            mensaje1: document.getElementById('mensaje1Ejercicios'),
+            mensaje2: document.getElementById('mensaje2Ejercicios'),
+            mensaje3: document.getElementById('mensaje3Ejercicios'),
+            mensaje4: document.getElementById('mensaje4Ejercicios'),
+            correcto: document.getElementById('respuestaCorrecta'),
+            error1: document.getElementById('primerError'),
+            error2: document.getElementById('segundoError'),
+            lolograste: document.getElementById('loLograste')
+        };
+
+        function playAudio(audioKey) {
+            if (audioFiles[audioKey]) {
+                audioFiles[audioKey].currentTime = 0;
+                audioFiles[audioKey].play().catch(err => console.log('Error al reproducir audio:', err));
+            }
+        }
+
+        const bgMusic = document.getElementById('bgMusic');
+        const clickSoundEl = document.getElementById('clickSound');
+        const successSoundEl = document.getElementById('successSound');
+        const hoverSoundEl = document.getElementById('hoverSound');
+
+        let musicOn = false;
+        let audioUnlocked = false;
+
+        function unlockAudio() {
+            if (audioUnlocked) return;
+            Object.values(audioFiles).forEach(a => {
+                a.volume = 0;
+                const p = a.play();
+                if (p) p.then(() => { a.pause(); a.currentTime = 0; a.volume = 1; }).catch(()=>{});
+            });
+            audioUnlocked = true;
+        }
+
+        document.addEventListener('pointerdown', unlockAudio, { once: true });
+        document.addEventListener('keydown', unlockAudio, { once: true });
+
+        function toggleMusic() {
+            unlockAudio();
+            if (!musicOn) {
+                bgMusic.volume = 0.1;
+                bgMusic.play().catch(() => {});
+                document.getElementById('musicToggle').innerText = '🎵';
+            } else {
+                bgMusic.pause();
+                document.getElementById('musicToggle').innerText = '🔇';
+            }
+            musicOn = !musicOn;
+        }
+
+        function playSound(type) {
+            if (!audioUnlocked) return;
+            try {
+                if (type === 'click') { clickSoundEl.currentTime=0; clickSoundEl.volume=0.8; clickSoundEl.play().catch(()=>{}); }
+                if (type === 'success') { successSoundEl.currentTime=0; successSoundEl.volume=0.8; successSoundEl.play().catch(()=>{}); }
+                if (type === 'hover') { hoverSoundEl.currentTime=0; hoverSoundEl.volume=0.2; hoverSoundEl.play().catch(()=>{}); }
+            } catch (e) {}
+        }
+
+        function wireUiSounds() {
+            document.querySelectorAll('.block-card, .btn-action, .checklist-item, .traffic-row, .fede-avatar-large').forEach(el => {
+                if (el.dataset.sound === '1') return;
+                el.dataset.sound = '1';
+                el.addEventListener('mouseenter', () => playSound('hover'));
+                el.addEventListener('click', () => playSound('click'));
+            });
+        }
+
+        window.addEventListener('load', wireUiSounds);
+
+        // ===== NORMALIZACIÓN DE TEXTO =====
+        function normalizar(txt) {
+            return txt.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+        }
+
+        // ===== ACTIVIDADES =====
+        const modules = {
+            sintesis: [
+                {
+                    type: 'text',
+                    badge: 'Concepto de administración inmobiliaria',
+                    title: 'Naturaleza de la actividad',
+                    instruction: 'Definí la administración inmobiliaria según su carácter organizativo y profesional.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        let c = 0;
+                        if (v.includes('organiz')) c++;
+                        if (v.includes('gestion')) c++;
+                        if (v.includes('actividad')) c++;
+                        if (v.includes('control')) c++;
+                        if (v.includes('bien')) c++;
+                        if (v.includes('inmobiliari')) c++;
+                        return c >= 2;
+                    },
+                    tutor: 'Considerá que no se limita a la intermediación.',
+                    explanation: 'Es una actividad organizada de gestión profesional que comprende administración y control de bienes inmobiliarios.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Función del administrador',
+                    title: 'Obligaciones principales',
+                    instruction: 'Señalá cuáles son las funciones básicas que debe cumplir el administrador respecto del inmueble.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        let c = 0;
+                        if (v.includes('conserv')) c++;
+                        if (v.includes('rent')) c++;
+                        if (v.includes('rendic')) c++;
+                        if (v.includes('cuent')) c++;
+                        if (v.includes('propietari')) c++;
+                        return c >= 2;
+                    },
+                    tutor: 'Pensá en cuidado del bien y control económico.',
+                    explanation: 'Debe realizar actos de conservación, percibir rentas y efectuar rendición de cuentas al propietario.'
+                },
+                {
+                    type: 'checklist',
+                    badge: 'Recursos de la organización',
+                    title: 'Clasificación estructural',
+                    instruction: 'Marcá los tipos de recursos mencionados en la estructura inmobiliaria.',
+                    items: [
+                        { text: 'Recursos forestales', correct: false },
+                        { text: 'Recursos humanos', correct: true },
+                        { text: 'Recursos técnicos', correct: true },
+                        { text: 'Recursos económicos', correct: true }
+                    ],
+                    tutor: 'Identificá personas, herramientas y capital.',
+                    explanation: 'La estructura contempla recursos humanos, técnicos y económicos necesarios para la gestión.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Segmentación del producto inmobiliario',
+                    title: 'Criterios de clasificación',
+                    instruction: 'Indicá qué criterios se utilizan para segmentar propiedades dentro del mercado inmobiliario.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        let c = 0;
+                        if (v.includes('ubic')) c++;
+                        if (v.includes('categori')) c++;
+                        if (v.includes('clasific')) c++;
+                        if (v.includes('constructiv')) c++;
+                        if (v.includes('ofert')) c++;
+                        return c >= 2;
+                    },
+                    tutor: 'Considerá localización y calidad.',
+                    explanation: 'Se segmentan según ubicación y categoría constructiva para organizar la oferta inmobiliaria.'
+                },
+                {
+                    type: 'blanks',
+                    badge: 'Comisión inmobiliaria',
+                    title: 'Característica económica',
+                    instruction: 'Completá la frase.<br><br>La comisión es la ______ que percibe el profesional por la gestión realizada. Generalmente se establece como un ______ sobre el valor de la operación.',
+                    blanks: ['remuneración', 'porcentaje'],
+                    tutor: 'Relacioná comisión con resultado económico.',
+                    explanation: 'La comisión constituye remuneración y suele fijarse como porcentaje del negocio.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Honorarios profesionales',
+                    title: 'Concepto diferenciado',
+                    instruction: 'Diferenciá brevemente honorarios y comisión.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        let c = 0;
+                        if (v.includes('retribucion')) c++;
+                        if (v.includes('porcent')) c++;
+                        if (v.includes('ejercici')) c++;
+                        if (v.includes('profesional')) c++;
+                        if (v.includes('negoci')) c++;
+                        return c >= 2;
+                    },
+                    tutor: 'No siempre dependen del cierre del negocio.',
+                    explanation: 'Los honorarios son retribución por ejercicio profesional; la comisión es porcentaje vinculado al negocio concluido.'
+                },
+                {
+                    type: 'checklist',
+                    badge: 'Expensas comunes',
+                    title: 'Componentes principales',
+                    instruction: 'Marcá los conceptos que integran expensas comunes.',
+                    items: [
+                        { text: 'Seguro del edificio', correct: true },
+                        { text: 'Sueldos del personal', correct: true },
+                        { text: 'Compra privada de mobiliario', correct: false },
+                        { text: 'Mantenimiento de partes comunes', correct: true }
+                    ],
+                    tutor: 'Pensá en gastos colectivos del consorcio.',
+                    explanation: 'Las expensas cubren gastos comunes como personal, seguro y mantenimiento.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Rendición mensual',
+                    title: 'Obligación administrativa',
+                    instruction: 'Indicá por qué el administrador debe presentar liquidaciones periódicas.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        let c = 0;
+                        if (v.includes('transparen')) c++;
+                        if (v.includes('gast')) c++;
+                        if (v.includes('control')) c++;
+                        if (v.includes('rendic')) c++;
+                        if (v.includes('periodic')) c++;
+                        return c >= 2;
+                    },
+                    tutor: 'Relacioná información con responsabilidad.',
+                    explanation: 'Debe garantizar transparencia en gastos y control de la administración mediante rendición periódica.'
+                },
+                {
+                    type: 'traffic',
+                    badge: 'Estructura organizativa',
+                    title: 'Identificación de afirmaciones correctas',
+                    instruction: 'Marca afirmaciones correctas',
+                    items: [
+                        { text: 'La gestión excluye control económico.', color: 'red' },
+                        { text: 'La administración requiere organización interna definida.', color: 'green' },
+                        { text: 'Los recursos humanos forman parte de la estructura.', color: 'green' },
+                        { text: 'No es necesaria planificación en la gestión inmobiliaria.', color: 'red' }
+                    ],
+                    tutor: 'Revisá principios de organización y control.',
+                    explanation: 'La administración exige organización interna, planificación y control económico.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Gestión integral',
+                    title: 'Alcance operativo',
+                    instruction: 'Sintetizá por qué la administración inmobiliaria implica coordinación de funciones y recursos.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        let c = 0;
+                        if (v.includes('coordin')) c++;
+                        if (v.includes('recurs')) c++;
+                        if (v.includes('gestion')) c++;
+                        if (v.includes('human')) c++;
+                        if (v.includes('tecnic')) c++;
+                        if (v.includes('economic')) c++;
+                        return c >= 2;
+                    },
+                    tutor: 'Vinculá estructura y funcionamiento.',
+                    explanation: 'Implica coordinación de recursos humanos, técnicos y económicos para asegurar gestión organizada del inmueble.'
+                }
+            ],
+            analisis: [
+                {
+                    type: 'text',
+                    badge: 'Alcance real de la administración',
+                    title: 'Dimensión organizativa',
+                    instruction: 'Fundamentá por qué la administración inmobiliaria requiere organización interna y no puede ejercerse de manera improvisada.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        let c = 0;
+                        if (v.includes('organiz')) c++;
+                        if (v.includes('gestion')) c++;
+                        if (v.includes('estructur')) c++;
+                        if (v.includes('coordin')) c++;
+                        if (v.includes('recurs')) c++;
+                        return c >= 2;
+                    },
+                    tutor: 'Pensá en recursos y coordinación.',
+                    explanation: 'Requiere organización y estructura para coordinar recursos y garantizar gestión profesional continua.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Función económica del administrador',
+                    title: 'Control de ingresos y egresos',
+                    instruction: 'Analizá qué responsabilidad asume el administrador respecto del manejo de rentas y gastos.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        let c = 0;
+                        if (v.includes('rent')) c++;
+                        if (v.includes('control')) c++;
+                        if (v.includes('rendic')) c++;
+                        if (v.includes('gast')) c++;
+                        if (v.includes('transparent')) c++;
+                        return c >= 2;
+                    },
+                    tutor: 'Relacioná percepción y transparencia.',
+                    explanation: 'Asume control de rentas y gastos con obligación de rendición transparente al propietario.'
+                },
+                {
+                    type: 'checklist',
+                    badge: 'Recursos organizativos',
+                    title: 'Evaluación estructural',
+                    instruction: 'Marcá los recursos indispensables para el funcionamiento de la actividad.',
+                    items: [
+                        { text: 'Recursos humanos', correct: true },
+                        { text: 'Recursos económicos', correct: true },
+                        { text: 'Recursos recreativos', correct: false },
+                        { text: 'Recursos técnicos', correct: true }
+                    ],
+                    tutor: 'Identificá los recursos que sostienen la gestión.',
+                    explanation: 'La actividad requiere recursos humanos, técnicos y económicos para operar eficazmente.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Segmentación inmobiliaria',
+                    title: 'Impacto en la gestión',
+                    instruction: 'Determiná por qué la segmentación por ubicación y categoría facilita la organización comercial.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        let c = 0;
+                        if (v.includes('segment')) c++;
+                        if (v.includes('ubic')) c++;
+                        if (v.includes('clasific')) c++;
+                        if (v.includes('orden')) c++;
+                        if (v.includes('comercial')) c++;
+                        return c >= 2;
+                    },
+                    tutor: 'Pensá en ordenamiento del mercado.',
+                    explanation: 'La segmentación permite clasificación ordenada de la oferta y mejora la organización comercial.'
+                },
+                {
+                    type: 'blanks',
+                    badge: 'Comisión y honorarios',
+                    title: 'Diferenciación conceptual',
+                    instruction: 'Completá la frase.<br><br>La comisión se fija generalmente como un ______ del monto de la operación. Los honorarios constituyen una ______ por el ejercicio profesional.',
+                    blanks: ['porcentaje', 'retribución'],
+                    tutor: 'Diferenciá cálculo porcentual y servicio profesional.',
+                    explanation: 'La comisión es porcentaje del negocio; los honorarios retribuyen ejercicio profesional.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Expensas comunes',
+                    title: 'Responsabilidad administrativa',
+                    instruction: 'Evaluá por qué el administrador debe controlar la correcta liquidación de expensas comunes.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        let c = 0;
+                        if (v.includes('gast')) c++;
+                        if (v.includes('control')) c++;
+                        if (v.includes('transparen')) c++;
+                        if (v.includes('liquid')) c++;
+                        if (v.includes('periodic')) c++;
+                        return c >= 2;
+                    },
+                    tutor: 'Pensá en obligación frente a propietarios.',
+                    explanation: 'Debe controlar gastos comunes y asegurar transparencia en la liquidación periódica.'
+                },
+                {
+                    type: 'checklist',
+                    badge: 'Obligaciones profesionales',
+                    title: 'Identificación de deberes',
+                    instruction: 'Marcá los deberes propios del administrador.',
+                    items: [
+                        { text: 'Rendir cuentas', correct: true },
+                        { text: 'Percibir rentas', correct: true },
+                        { text: 'Determinar uso privado del bien', correct: false },
+                        { text: 'Conservar el inmueble', correct: true }
+                    ],
+                    tutor: 'Pensá en obligaciones frente al propietario.',
+                    explanation: 'Sus deberes incluyen conservación, percepción de rentas y rendición de cuentas.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Planificación organizativa',
+                    title: 'Continuidad empresarial',
+                    instruction: 'Argumentá por qué la planificación permanente es necesaria en la administración inmobiliaria.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        let c = 0;
+                        if (v.includes('planific')) c++;
+                        if (v.includes('control')) c++;
+                        if (v.includes('continu')) c++;
+                        if (v.includes('gestion')) c++;
+                        if (v.includes('organiz')) c++;
+                        return c >= 2;
+                    },
+                    tutor: 'Relacioná previsión con estabilidad.',
+                    explanation: 'La planificación permite control y continuidad en la gestión organizada del inmueble.'
+                },
+                {
+                    type: 'traffic',
+                    badge: 'Comisión inmobiliaria',
+                    title: 'Identificación de afirmaciones correctas',
+                    instruction: 'Marca afirmaciones correctas',
+                    items: [
+                        { text: 'La comisión se fija sin criterio económico.', color: 'red' },
+                        { text: 'Suele establecerse como porcentaje.', color: 'green' },
+                        { text: 'No guarda relación con la operación realizada.', color: 'red' },
+                        { text: 'La comisión es remuneración por gestión concluida.', color: 'green' }
+                    ],
+                    tutor: 'Revisá el vínculo entre comisión y resultado del negocio.',
+                    explanation: 'La comisión es remuneración porcentual vinculada al negocio gestionado.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Gestión integral',
+                    title: 'Coordinación de recursos',
+                    instruction: 'Sintetizá cómo se vinculan recursos humanos, técnicos y económicos en la actividad inmobiliaria.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        let c = 0;
+                        if (v.includes('recurs')) c++;
+                        if (v.includes('coordin')) c++;
+                        if (v.includes('gestion')) c++;
+                        if (v.includes('human')) c++;
+                        if (v.includes('tecnic')) c++;
+                        if (v.includes('economic')) c++;
+                        return c >= 2;
+                    },
+                    tutor: 'Pensá en funcionamiento conjunto.',
+                    explanation: 'La actividad requiere coordinación de recursos humanos, técnicos y económicos para sostener gestión organizada.'
+                }
+            ],
+            escenarios: [
+                {
+                    type: 'text',
+                    badge: 'Falta de organización interna',
+                    title: 'Impacto en la gestión',
+                    instruction: 'Una inmobiliaria no define funciones entre área administrativa y comercial. Analizá cómo puede afectar esa situación a la gestión profesional.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        let c = 0;
+                        if (v.includes('organiz')) c++;
+                        if (v.includes('estructur')) c++;
+                        if (v.includes('control')) c++;
+                        if (v.includes('coordin')) c++;
+                        if (v.includes('debilit')) c++;
+                        return c >= 2;
+                    },
+                    tutor: 'Pensá en coordinación y responsabilidades.',
+                    explanation: 'La falta de estructura afecta control y coordinación, debilitando la organización profesional.'
+                },
+                {
+                    type: 'traffic',
+                    badge: 'Función del administrador',
+                    title: 'Conductas correctas',
+                    instruction: 'Marca afirmaciones correctas sobre el rol del administrador',
+                    items: [
+                        { text: 'Debe percibir rentas y controlar gastos.', color: 'green' },
+                        { text: 'Puede omitir la rendición de cuentas si no es solicitada.', color: 'red' },
+                        { text: 'No tiene responsabilidad sobre la liquidación de expensas.', color: 'red' },
+                        { text: 'Debe realizar actos de conservación del inmueble.', color: 'green' }
+                    ],
+                    tutor: 'Verificá obligaciones expresamente indicadas en la función administrativa.',
+                    explanation: 'El administrador debe conservar, percibir rentas y rendir cuentas con control de gastos.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Segmentación del mercado',
+                    title: 'Consecuencia de no clasificar',
+                    instruction: 'Una oficina ofrece propiedades sin distinguir ubicación ni categoría. Determiná qué efecto puede generar en la gestión comercial.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        let c = 0;
+                        if (v.includes('segment')) c++;
+                        if (v.includes('ubic')) c++;
+                        if (v.includes('clasific')) c++;
+                        if (v.includes('organiz')) c++;
+                        if (v.includes('comercial')) c++;
+                        return c >= 2;
+                    },
+                    tutor: 'Pensá en ordenamiento del mercado.',
+                    explanation: 'Sin segmentación se dificulta la clasificación y organización comercial de la oferta inmobiliaria.'
+                },
+                {
+                    type: 'checklist',
+                    badge: 'Recursos organizativos',
+                    title: 'Identificación en situación práctica',
+                    instruction: 'Ante dificultades operativas, marcá qué recursos deben revisarse primero.',
+                    items: [
+                        { text: 'Elementos decorativos', correct: false },
+                        { text: 'Recursos económicos', correct: true },
+                        { text: 'Recursos técnicos', correct: true },
+                        { text: 'Recursos humanos', correct: true }
+                    ],
+                    tutor: 'Pensá en recursos que sostienen la actividad.',
+                    explanation: 'La gestión depende de recursos humanos, técnicos y económicos adecuados.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Comisión profesional',
+                    title: 'Cuestionamiento del porcentaje',
+                    instruction: 'Un cliente cuestiona el porcentaje de comisión. Indicá cuál es el fundamento de su existencia dentro de la actividad inmobiliaria.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        let c = 0;
+                        if (v.includes('remuner')) c++;
+                        if (v.includes('porcent')) c++;
+                        if (v.includes('gestion')) c++;
+                        if (v.includes('valor')) c++;
+                        if (v.includes('negoci')) c++;
+                        return c >= 2;
+                    },
+                    tutor: 'Relacioná comisión con resultado del negocio.',
+                    explanation: 'La comisión es remuneración por la gestión realizada y se fija como porcentaje del valor de la operación y constituye remuneración por la gestión.'
+                },
+                {
+                    type: 'traffic',
+                    badge: 'Expensas comunes',
+                    title: 'Identificación de gastos',
+                    instruction: 'Marca afirmaciones correctas sobre expensas',
+                    items: [
+                        { text: 'Incluyen mantenimiento de partes comunes.', color: 'green' },
+                        { text: 'Pueden incluir sueldos del personal.', color: 'green' },
+                        { text: 'Excluyen todo tipo de seguro.', color: 'red' },
+                        { text: 'Cubren gastos privados del propietario.', color: 'red' }
+                    ],
+                    tutor: 'Diferenciá gasto común de gasto individual.',
+                    explanation: 'Las expensas cubren gastos comunes como personal, seguro y mantenimiento.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Rendición de cuentas',
+                    title: 'Consecuencia de omisión',
+                    instruction: 'Analizá qué puede provocar la falta de liquidación periódica en la relación con el propietario.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        let c = 0;
+                        if (v.includes('transparen')) c++;
+                        if (v.includes('control')) c++;
+                        if (v.includes('confianz')) c++;
+                        if (v.includes('gestion')) c++;
+                        if (v.includes('administrativ')) c++;
+                        return c >= 2;
+                    },
+                    tutor: 'Vinculá información con responsabilidad.',
+                    explanation: 'La falta de transparencia afecta control y confianza en la gestión administrativa.'
+                },
+                {
+                    type: 'checklist',
+                    badge: 'Estructura organizativa',
+                    title: 'Áreas necesarias',
+                    instruction: 'Marcá las áreas que deben coordinarse dentro de una inmobiliaria.',
+                    items: [
+                        { text: 'Área comercial', correct: true },
+                        { text: 'Área administrativa', correct: true },
+                        { text: 'Área recreativa', correct: false },
+                        { text: 'Área de tramitación', correct: true }
+                    ],
+                    tutor: 'Identificá funciones propias de la actividad inmobiliaria.',
+                    explanation: 'La coordinación entre área administrativa, comercial y tramitación sostiene la estructura organizativa.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Honorarios profesionales',
+                    title: 'Aplicación práctica',
+                    instruction: 'Determiná en qué situación corresponde percibir honorarios aunque no se concrete una operación.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        let c = 0;
+                        if (v.includes('asesor')) c++;
+                        if (v.includes('retribucion')) c++;
+                        if (v.includes('ejercici')) c++;
+                        if (v.includes('independient')) c++;
+                        if (v.includes('result')) c++;
+                        return c >= 2;
+                    },
+                    tutor: 'Pensá en servicio independiente del resultado.',
+                    explanation: 'Corresponde cuando se presta asesoramiento profesional independiente del cierre del negocio.'
+                },
+                {
+                    type: 'traffic',
+                    badge: 'Gestión organizada',
+                    title: 'Principios estructurales',
+                    instruction: 'Marca afirmaciones correctas sobre la administración inmobiliaria',
+                    items: [
+                        { text: 'Se limita a la intermediación comercial.', color: 'red' },
+                        { text: 'Requiere planificación permanente.', color: 'green' },
+                        { text: 'Puede ejercerse sin estructura interna.', color: 'red' },
+                        { text: 'Integra control y coordinación de recursos.', color: 'green' }
+                    ],
+                    tutor: 'Revisá principios de organización y gestión profesional.',
+                    explanation: 'La administración inmobiliaria exige planificación, control y coordinación de recursos.'
+                }
+            ],
+            practica: [
+                {
+                    type: 'checklist',
+                    badge: 'Evaluación inicial de gestión',
+                    title: 'Verificación de funciones básicas',
+                    instruction: 'Antes de aceptar la administración de un inmueble, marcá qué funciones debés garantizar que vas a cumplir.',
+                    items: [
+                        { text: 'Rendición de cuentas', correct: true },
+                        { text: 'Conservación del inmueble', correct: true },
+                        { text: 'Uso personal del bien', correct: false },
+                        { text: 'Percepción de rentas', correct: true }
+                    ],
+                    tutor: 'Pensá en obligaciones propias del administrador.',
+                    explanation: 'El administrador debe conservar, percibir rentas y rendir cuentas periódicamente.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Organización interna',
+                    title: 'Distribución de tareas',
+                    instruction: 'Describí para que organizarías las funciones administrativas y comerciales dentro de una inmobiliaria.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        let c = 0;
+                        if (v.includes('organiz')) c++;
+                        if (v.includes('estructur')) c++;
+                        if (v.includes('coordin')) c++;
+                        if (v.includes('control')) c++;
+                        if (v.includes('gestion')) c++;
+                        return c >= 2;
+                    },
+                    tutor: 'Diferenciá tareas internas y comerciales.',
+                    explanation: 'Organizaría áreas diferenciadas para asegurar coordinación, control interno y gestión comercial eficiente.'
+                },
+                {
+                    type: 'blanks',
+                    badge: 'Recursos empresariales',
+                    title: 'Identificación estructural',
+                    instruction: 'Completá la frase.<br><br>La actividad inmobiliaria requiere recursos ______ para operar correctamente. También necesita recursos ______ para sostener la gestión económica.',
+                    blanks: ['humanos', 'económicos'],
+                    tutor: 'Pensá en personas y capital.',
+                    explanation: 'La gestión depende de recursos humanos y económicos para funcionar adecuadamente.'
+                },
+                {
+                    type: 'traffic',
+                    badge: 'Control de expensas',
+                    title: 'Gestión transparente',
+                    instruction: 'Marca afirmaciones correctas sobre liquidación de expensas',
+                    items: [
+                        { text: 'Debe incluir gastos comunes del edificio.', color: 'green' },
+                        { text: 'Incluye gastos personales del administrador.', color: 'red' },
+                        { text: 'Puede omitirse la rendición si los montos son bajos.', color: 'red' },
+                        { text: 'Debe reflejar ingresos y egresos claramente.', color: 'green' }
+                    ],
+                    tutor: 'Revisá principios de transparencia y control.',
+                    explanation: 'La liquidación debe detallar gastos comunes con claridad y rendición transparente.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Comisión inmobiliaria',
+                    title: 'Aplicación práctica',
+                    instruction: 'Indicá cómo se determina la comisión en una operación inmobiliaria.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        let c = 0;
+                        if (v.includes('porcent')) c++;
+                        if (v.includes('operacion')) c++;
+                        if (v.includes('remuner')) c++;
+                        if (v.includes('gestion')) c++;
+                        if (v.includes('valor')) c++;
+                        return c >= 2;
+                    },
+                    tutor: 'Relacioná comisión con monto del negocio.',
+                    explanation: 'La comisión se fija como porcentaje del valor de la operación y constituye remuneración por la gestión.'
+                },
+                {
+                    type: 'checklist',
+                    badge: 'Segmentación del mercado',
+                    title: 'Organización comercial',
+                    instruction: 'Para ordenar la oferta inmobiliaria, marcá los criterios de segmentación aplicables.',
+                    items: [
+                        { text: 'Color de fachada', correct: false },
+                        { text: 'Categoría constructiva', correct: true },
+                        { text: 'Destino del inmueble', correct: true },
+                        { text: 'Ubicación', correct: true }
+                    ],
+                    tutor: 'Identificá criterios utilizados para clasificar propiedades.',
+                    explanation: 'La segmentación considera ubicación, categoría y destino del inmueble.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Honorarios profesionales',
+                    title: 'Servicio independiente del resultado',
+                    instruction: 'Explicá en qué caso corresponde percibir honorarios aunque no se concrete una venta o alquiler.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        let c = 0;
+                        if (v.includes('asesoramient')) c++;
+                        if (v.includes('retribucion')) c++;
+                        if (v.includes('profesional')) c++;
+                        if (v.includes('tecnic')) c++;
+                        if (v.includes('independient')) c++;
+                        return c >= 2;
+                    },
+                    tutor: 'Pensá en prestación de servicio técnico.',
+                    explanation: 'Corresponde cuando se brinda asesoramiento profesional que constituye retribución independiente del resultado.'
+                },
+                {
+                    type: 'traffic',
+                    badge: 'Recursos organizativos',
+                    title: 'Identificación de afirmaciones correctas',
+                    instruction: 'Marca afirmaciones correctas',
+                    items: [
+                        { text: 'Los recursos humanos forman parte esencial de la estructura.', color: 'green' },
+                        { text: 'Los recursos técnicos no influyen en la gestión.', color: 'red' },
+                        { text: 'La estructura puede funcionar sin planificación.', color: 'red' },
+                        { text: 'Los recursos económicos sostienen la continuidad de la actividad.', color: 'green' }
+                    ],
+                    tutor: 'Analizá la relación entre recursos y continuidad empresarial.',
+                    explanation: 'La estructura inmobiliaria requiere recursos humanos, técnicos y económicos con planificación.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Rendición administrativa',
+                    title: 'Control periódico',
+                    instruction: 'Argumentá por qué la rendición periódica fortalece la relación profesional con el propietario.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        let c = 0;
+                        if (v.includes('transparen')) c++;
+                        if (v.includes('control')) c++;
+                        if (v.includes('confianz')) c++;
+                        if (v.includes('informacion')) c++;
+                        if (v.includes('responsabil')) c++;
+                        return c >= 2;
+                    },
+                    tutor: 'Vinculá información y responsabilidad.',
+                    explanation: 'La transparencia en la rendición mejora control y confianza en la gestión profesional.'
+                },
+                {
+                    type: 'checklist',
+                    badge: 'Cierre de gestión',
+                    title: 'Verificación final',
+                    instruction: 'Antes de concluir un período administrativo, marcá qué aspectos deben verificarse.',
+                    items: [
+                        { text: 'Liquidación correcta', correct: true },
+                        { text: 'Documentación respaldatoria', correct: true },
+                        { text: 'Registro contable', correct: true },
+                        { text: 'Comentario informal verbal', correct: false }
+                    ],
+                    tutor: 'Pensá en formalidad y control documental.',
+                    explanation: 'El cierre exige liquidación precisa, registro contable y respaldo documental.'
+                }
+            ]
+        };
+
+        let currentModule = '';
+        let currentIndex = 0;
+        let attemptCount = 0;
+        let lastAudioModule = null;
+
+        // ===== MAPEO DE MÓDULOS A AUDIOS =====
+        const moduloAudioMap = {
+            'sintesis': 'mensaje1',
+            'analisis': 'mensaje2',
+            'escenarios': 'mensaje3',
+            'practica': 'mensaje4'
+        };
+
+        function startModule(id) {
+            playSound('click');
+            currentModule = id;
+            currentIndex = 0;
+            attemptCount = 0;
+            lastAudioModule = id;
+
+            // Reproducir el audio del módulo correspondiente
+            const audioKey = moduloAudioMap[id];
+            if (audioKey) {
+                playAudio(audioKey);
+            }
+
+            document.getElementById('selectionScreen').style.display = 'none';
+            document.getElementById('activityScreen').classList.add('active');
+
+            setTimeout(loadActivity, 300);
+        }
+
+        function loadActivity() {
+            attemptCount = 0;
+
+            if (currentIndex >= modules[currentModule].length) {
+                // Reproducir "lolograste.mp3" al terminar TODAS las preguntas
+                playAudio('lolograste');
+                playSound('success');
+                alert('¡Excelente! Completaste este bloque.');
+                setTimeout(() => {
+                    location.reload();
+                }, 2000);
+                return;
+            }
+
+            const data = modules[currentModule][currentIndex];
+            const container = document.getElementById('activityContainer');
+
+            const msg = `Pregunta ${currentIndex + 1} de ${modules[currentModule].length}: ${data.tutor}`;
+            document.getElementById('tutorMessage').innerText = msg;
+
+            let html = `<span class="act-badge">${data.badge}</span>
+                        <h2 class="act-title">${data.title}</h2>
+                        <p class="act-instruction">${data.instruction}</p>`;
+
+            if (data.type === 'text') {
+                html += `<textarea id="txtInput" class="student-input" placeholder="Escribe tu respuesta con tus palabras..."></textarea>`;
+            } else if (data.type === 'blanks') {
+                html += `<div style="font-size:1.2rem; line-height:2.5;">`;
+                data.blanks.forEach((b, i) => {
+                    html += `${i + 1}. <input type="text" class="fill-input" data-ans="${b}"> <br>`;
+                });
+                html += `</div>`;
+            } else if (data.type === 'traffic') {
+                data.items.forEach((item, i) => {
+                    html += `<div class="traffic-row" id="row-${i}">
+                                <span>${item.text}</span>
+                                <div style="display:flex; gap:10px;">
+                                    <div class="traffic-btn bg-green" onclick="selTraffic(${i}, 'green')"></div>
+                                    <div class="traffic-btn bg-yellow" onclick="selTraffic(${i}, 'yellow')"></div>
+                                    <div class="traffic-btn bg-red" onclick="selTraffic(${i}, 'red')"></div>
+                                </div>
+                            </div>`;
+                });
+            } else if (data.type === 'checklist') {
+                data.items.forEach((item) => {
+                    html += `<div class="checklist-item" onclick="toggleCheck(this)" data-correct="${item.correct}">
+                                <div class="check-box"></div>
+                                <span>${item.text}</span>
+                            </div>`;
+                });
+            }
+
+            html += `<div id="feedback" class="feedback-area"></div>
+                     <button id="btnCheck" class="btn-action" onclick="validate()">Verificar respuesta</button>
+                     <button class="btn-action btn-back" onclick="location.reload()">Salir al menú</button>`;
+
+            container.innerHTML = html;
+            wireUiSounds();
+        }
+
+        let trafficAns = {};
+
+        function selTraffic(idx, color) {
+            trafficAns[idx] = color;
+            const row = document.getElementById(`row-${idx}`);
+            row.querySelectorAll('.traffic-btn').forEach(b => b.classList.remove('active'));
+            row.querySelector(`.bg-${color}`).classList.add('active');
+            playSound('click');
+        }
+
+        function toggleCheck(el) {
+            el.classList.toggle('selected');
+            el.querySelector('.check-box').innerText = el.classList.contains('selected') ? '✓' : '';
+
+            if (el.classList.contains('selected')) {
+                el.style.borderColor = 'var(--ficde-naranja)';
+                el.querySelector('.check-box').style.background = 'var(--ficde-naranja)';
+                el.querySelector('.check-box').style.borderColor = 'var(--ficde-naranja)';
+                el.querySelector('.check-box').style.color = 'white';
+            } else {
+                el.style.borderColor = 'transparent';
+                el.querySelector('.check-box').style.background = 'transparent';
+                el.querySelector('.check-box').style.borderColor = '#ccc';
+            }
+
+            playSound('click');
+        }
+
+        function validate() {
+            const data = modules[currentModule][currentIndex];
+            const feedback = document.getElementById('feedback');
+            let isCorrect = false;
+
+            if (data.type === 'text') {
+                const val = document.getElementById('txtInput').value;
+                isCorrect = data.validation(val);
+            } else if (data.type === 'blanks') {
+                const inputs = document.querySelectorAll('.fill-input');
+                let hits = 0;
+                inputs.forEach(inp => {
+                    const v = normalizar(inp.value);
+                    const ans = normalizar(inp.dataset.ans);
+                    if (v.length > 1 && ans.startsWith(v.slice(0, Math.max(2, Math.min(v.length, ans.length))))) hits++;
+                });
+                isCorrect = (hits === data.blanks.length);
+            } else if (data.type === 'traffic') {
+                let hits = 0;
+                data.items.forEach((item, i) => { if (trafficAns[i] === item.color) hits++; });
+                isCorrect = (hits === data.items.length);
+            } else if (data.type === 'checklist') {
+                let correct = true;
+                document.querySelectorAll('.checklist-item').forEach(item => {
+                    const sel = item.classList.contains('selected');
+                    const should = item.dataset.correct === 'true';
+                    if (sel !== should) correct = false;
+                });
+                isCorrect = correct;
+            }
+
+            feedback.style.display = 'block';
+
+            if (isCorrect) {
+                playAudio('correcto');
+                playSound('success');
+                feedback.className = 'feedback-area feedback-success';
+                feedback.innerHTML = `<strong>¡Muy bien!</strong><br>${data.explanation}`;
+                document.getElementById('btnCheck').innerText = 'Siguiente pregunta →';
+                document.getElementById('btnCheck').onclick = () => { currentIndex++; loadActivity(); };
+            } else {
+                attemptCount++;
+
+                if (attemptCount < 2) {
+                    playAudio('error1');
+                    feedback.className = 'feedback-area feedback-retry';
+                    feedback.innerHTML = `<strong>Buen intento.</strong> Revisá tu respuesta. Pista: ${data.tutor}`;
+                } else {
+                    playAudio('error2');
+                    feedback.className = 'feedback-area feedback-fail';
+                    feedback.innerHTML = `<strong>No pasa nada, aprendamos juntos:</strong><br>${data.explanation}`;
+                    document.getElementById('btnCheck').innerText = 'Entendido, continuar →';
+                    document.getElementById('btnCheck').onclick = () => { currentIndex++; loadActivity(); };
+                }
+            }
+        }
+
+        function replayTutorMessage() {
+            // Replay del último audio de módulo reproducido
+            if (lastAudioModule) {
+                const audioKey = moduloAudioMap[lastAudioModule];
+                if (audioKey) {
+                    playAudio(audioKey);
+                }
+            }
+        }
+    </script>
+</body>
+</html>
